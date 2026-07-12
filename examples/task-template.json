@@ -1,0 +1,15 @@
+{
+    "urls": [
+        "https://competitor-one.com/pricing",
+        "https://competitor-one.com/product",
+        "https://competitor-two.com/pricing"
+    ],
+    "model": "claude-opus-4-8",
+    "minImportance": "medium",
+    "customInstructions": "This is competitive intelligence for CLIENT_NAME. Flag pricing changes, new or removed plans, new product launches, and positioning or messaging shifts. Ignore blog posts, careers pages, testimonials, and minor copy edits.",
+    "snapshotStoreName": "snapshots-CLIENT_SLUG",
+    "slackWebhookUrl": "",
+    "notificationEmail": "",
+    "maxContentLength": 20000,
+    "proxyConfiguration": { "useApifyProxy": true }
+}

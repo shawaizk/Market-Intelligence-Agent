@@ -1,0 +1,15 @@
+{
+    "urls": [
+        "https://www.notion.so/pricing",
+        "https://www.airtable.com/pricing",
+        "https://coda.io/pricing"
+    ],
+    "model": "claude-opus-4-8",
+    "minImportance": "medium",
+    "customInstructions": "Competitive intelligence for Acme (a workspace/docs tool). Flag any pricing, plan, or seat-limit changes, new AI features, and launch announcements on these competitors. Ignore blog content, help-center articles, and cosmetic copy changes.",
+    "snapshotStoreName": "snapshots-acme",
+    "slackWebhookUrl": "",
+    "notificationEmail": "",
+    "maxContentLength": 20000,
+    "proxyConfiguration": { "useApifyProxy": true }
+}

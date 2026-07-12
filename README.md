@@ -20,6 +20,10 @@ The first time it sees a URL it stores a **baseline** and never notifies. From t
 3. (Optional) Add a **notification email** and/or **webhook URL**.
 4. **Schedule** the Actor (e.g. hourly or daily) so it re-checks the pages over time. The Actor persists snapshots in a named key-value store between runs, so scheduling is what makes monitoring continuous.
 
+### Running it for multiple clients
+
+For agency / internal use, create one saved [Task](https://docs.apify.com/platform/actors/running/tasks) per client — see [`examples/`](./examples) for ready-to-paste per-client input configs and setup notes.
+
 ## Input
 
 | Field | Description | Default |
