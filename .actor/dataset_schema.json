@@ -1,0 +1,23 @@
+{
+    "actorSpecification": 1,
+    "views": {
+        "overview": {
+            "title": "Detected changes",
+            "transformation": {
+                "fields": ["checkedAt", "url", "status", "meaningful", "importance", "changeType", "summary"]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "checkedAt": { "label": "Checked at", "format": "date" },
+                    "url": { "label": "URL" },
+                    "status": { "label": "Status" },
+                    "meaningful": { "label": "Meaningful?" },
+                    "importance": { "label": "Importance" },
+                    "changeType": { "label": "Change type" },
+                    "summary": { "label": "Summary" }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,82 @@
+{
+    "title": "AI Content Changes Detector",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "urls": {
+            "title": "URLs to monitor",
+            "type": "array",
+            "description": "List of web page URLs to monitor for meaningful content changes.",
+            "editor": "stringList",
+            "prefill": ["https://blog.apify.com"],
+            "example": ["https://example.com/pricing", "https://example.com/changelog"]
+        },
+        "anthropicApiKey": {
+            "title": "Anthropic API key",
+            "type": "string",
+            "description": "Your Anthropic (Claude) API key. If omitted, the Actor falls back to the ANTHROPIC_API_KEY environment variable.",
+            "editor": "textfield",
+            "isSecret": true
+        },
+        "model": {
+            "title": "Claude model",
+            "type": "string",
+            "description": "The Claude model used to judge whether a change is meaningful. Opus is the most capable; Haiku is the cheapest.",
+            "editor": "select",
+            "default": "claude-opus-4-8",
+            "enum": ["claude-opus-4-8", "claude-sonnet-5", "claude-haiku-4-5"],
+            "enumTitles": ["Claude Opus 4.8 (most capable)", "Claude Sonnet 5 (balanced)", "Claude Haiku 4.5 (fastest / cheapest)"]
+        },
+        "minImportance": {
+            "title": "Minimum importance to notify",
+            "type": "string",
+            "description": "Only send a notification when the LLM rates the change at or above this importance level.",
+            "editor": "select",
+            "default": "medium",
+            "enum": ["low", "medium", "high"],
+            "enumTitles": ["Low (notify on any meaningful change)", "Medium (notify on medium & high)", "High (notify only on major changes)"]
+        },
+        "customInstructions": {
+            "title": "Custom relevance instructions",
+            "type": "string",
+            "description": "Optional guidance telling the LLM what counts as a meaningful change for your use case (e.g. 'Only care about price changes and new product launches, ignore blog posts').",
+            "editor": "textarea"
+        },
+        "notificationEmail": {
+            "title": "Notification email",
+            "type": "string",
+            "description": "Email address to send notifications to when a meaningful change is detected. Uses the apify/send-mail Actor (requires the run to have access to it).",
+            "editor": "textfield"
+        },
+        "webhookUrl": {
+            "title": "Notification webhook URL",
+            "type": "string",
+            "description": "Optional URL that receives an HTTP POST with a JSON payload whenever a meaningful change is detected (works with Slack, Zapier, Make, custom endpoints, etc.).",
+            "editor": "textfield"
+        },
+        "maxContentLength": {
+            "title": "Max content length (characters)",
+            "type": "integer",
+            "description": "Extracted page text is truncated to this many characters before being sent to the LLM, to control token usage.",
+            "editor": "number",
+            "default": 20000,
+            "minimum": 1000,
+            "maximum": 200000
+        },
+        "snapshotStoreName": {
+            "title": "Snapshot store name",
+            "type": "string",
+            "description": "Name of the named key-value store used to persist page snapshots between runs. Keep this stable across scheduled runs so the Actor can compare against previous content.",
+            "editor": "textfield",
+            "default": "content-snapshots"
+        },
+        "proxyConfiguration": {
+            "title": "Proxy configuration",
+            "type": "object",
+            "description": "Proxy settings used when fetching the monitored pages.",
+            "editor": "proxy",
+            "default": { "useApifyProxy": true }
+        }
+    },
+    "required": ["urls"]
+}
