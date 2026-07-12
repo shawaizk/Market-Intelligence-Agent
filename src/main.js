@@ -25,6 +25,7 @@ async function run() {
         customInstructions,
         notificationEmail,
         webhookUrl,
+        slackWebhookUrl,
         maxContentLength = 20000,
         snapshotStoreName = 'content-snapshots',
         proxyConfiguration: proxyInput,
@@ -66,10 +67,14 @@ async function run() {
             if (record.status === 'changed') stats.changed += 1;
             if (record.meaningful) stats.meaningful += 1;
 
+            // Monetization (pay-per-event). No-op on non-monetized runs.
+            await safeCharge('url-checked');
+            if (record.meaningful) await safeCharge('meaningful-change');
+
             await Actor.pushData(record);
 
             if (record.notify) {
-                await sendNotifications({ change: record, email: notificationEmail, webhookUrl });
+                await sendNotifications({ change: record, email: notificationEmail, webhookUrl, slackWebhookUrl });
                 stats.notified += 1;
             }
         } catch (err) {
@@ -192,6 +197,31 @@ async function fetchHtml(url, proxyUrl) {
         },
     });
     return response.body;
+}
+
+// Once charging proves unavailable (e.g. an internal, non-monetized run), stop
+// attempting it so we don't repeat the same warning for every URL.
+let chargingDisabled = false;
+
+/**
+ * Charge a pay-per-event event, tolerating Actors that aren't monetized.
+ *
+ * On the Apify platform this bills the run per the event prices configured in
+ * the Actor's monetization settings. On local runs or non-monetized Actors it
+ * degrades to a no-op so the same codebase serves both the internal and the
+ * published use cases.
+ *
+ * @param {string} eventName Must match an event configured in monetization.
+ * @param {number} [count]
+ */
+async function safeCharge(eventName, count = 1) {
+    if (chargingDisabled) return;
+    try {
+        await Actor.charge({ eventName, count });
+    } catch (err) {
+        chargingDisabled = true;
+        log.debug(`Pay-per-event charging unavailable; skipping charges this run: ${err.message}`);
+    }
 }
 
 /**

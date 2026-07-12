@@ -51,8 +51,15 @@
         "webhookUrl": {
             "title": "Notification webhook URL",
             "type": "string",
-            "description": "Optional URL that receives an HTTP POST with a JSON payload whenever a meaningful change is detected (works with Slack, Zapier, Make, custom endpoints, etc.).",
+            "description": "Optional URL that receives an HTTP POST with the raw JSON change record whenever a meaningful change is detected (works with Zapier, Make, n8n, custom endpoints, etc.).",
             "editor": "textfield"
+        },
+        "slackWebhookUrl": {
+            "title": "Slack incoming webhook URL",
+            "type": "string",
+            "description": "Optional Slack incoming webhook URL. Meaningful changes are posted as a formatted Slack message (Block Kit) instead of raw JSON.",
+            "editor": "textfield",
+            "isSecret": true
         },
         "maxContentLength": {
             "title": "Max content length (characters)",

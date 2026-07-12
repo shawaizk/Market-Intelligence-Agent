@@ -30,7 +30,8 @@ The first time it sees a URL it stores a **baseline** and never notifies. From t
 | `minImportance` | Only notify at/above this importance (`low`/`medium`/`high`). | `medium` |
 | `customInstructions` | Free-text guidance about what counts as meaningful for you. | — |
 | `notificationEmail` | Email to notify (via the `apify/send-mail` Actor). | — |
-| `webhookUrl` | URL that receives a JSON `POST` on each meaningful change. | — |
+| `webhookUrl` | URL that receives a raw-JSON `POST` on each meaningful change. | — |
+| `slackWebhookUrl` | Slack incoming webhook — posts a formatted Block Kit message. | — |
 | `maxContentLength` | Characters of extracted text sent to the LLM (caps token cost). | `20000` |
 | `snapshotStoreName` | Named key-value store for cross-run snapshots. Keep it stable. | `content-snapshots` |
 | `proxyConfiguration` | Proxy used to fetch pages. | Apify Proxy |
@@ -66,6 +67,19 @@ When `webhookUrl` is set, the same record is `POST`ed as JSON on each meaningful
 ## How "meaningful" is decided
 
 An LLM compares the previous and current page text and classifies the change, explicitly instructed to ignore dynamic/boilerplate noise and to be conservative (prefer *not* meaningful when in doubt) to avoid false positives. The `minImportance` threshold then decides whether a meaningful change actually triggers a notification.
+
+## Monetization (publishing as a paid Actor)
+
+The Actor is ready for Apify **pay-per-event** monetization. It charges two events:
+
+| Event name | Charged when | Suggested price |
+|------------|--------------|-----------------|
+| `url-checked` | Once per URL successfully checked in a run (covers fetch + comparison + any LLM call) | e.g. $0.002 |
+| `meaningful-change` | Each time a meaningful change is detected — the core value event | e.g. $0.02 |
+
+To enable it, open the Actor in Apify Console → **Publication → Monetization**, choose **Pay per event**, and create two events whose names exactly match the ones above (set your own prices). No code changes are needed — the charging calls are already in place.
+
+Charging is **graceful**: on a private, non-monetized Actor (or a local `apify run`), the charge calls degrade to a no-op, so the same codebase works for both internal use and a published paid Actor.
 
 ## Development
 

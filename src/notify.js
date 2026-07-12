@@ -21,13 +21,30 @@ export function meetsThreshold(importance, minImportance) {
  * @param {object} params
  * @param {object} params.change The dataset record describing the change.
  * @param {string} [params.email] Destination email address.
- * @param {string} [params.webhookUrl] Destination webhook URL.
+ * @param {string} [params.webhookUrl] Destination raw-JSON webhook URL.
+ * @param {string} [params.slackWebhookUrl] Slack incoming webhook URL.
  */
-export async function sendNotifications({ change, email, webhookUrl }) {
+export async function sendNotifications({ change, email, webhookUrl, slackWebhookUrl }) {
     const tasks = [];
     if (email) tasks.push(sendEmail(email, change));
     if (webhookUrl) tasks.push(sendWebhook(webhookUrl, change));
+    if (slackWebhookUrl) tasks.push(sendSlack(slackWebhookUrl, change));
     await Promise.allSettled(tasks);
+}
+
+async function sendSlack(slackWebhookUrl, change) {
+    try {
+        await gotScraping({
+            url: slackWebhookUrl,
+            method: 'POST',
+            json: buildSlackMessage(change),
+            responseType: 'text',
+            timeout: { request: 30000 },
+        });
+        log.info('Slack notification delivered.', { url: change.url });
+    } catch (err) {
+        log.warning(`Failed to deliver Slack notification: ${err.message}`, { url: change.url });
+    }
 }
 
 async function sendEmail(email, change) {
@@ -58,6 +75,42 @@ async function sendWebhook(webhookUrl, change) {
     } catch (err) {
         log.warning(`Failed to deliver notification webhook: ${err.message}`, { url: change.url });
     }
+}
+
+/** Escape text for Slack mrkdwn (only &, <, > need escaping). */
+function escapeSlack(value) {
+    return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+/** Build a Slack Block Kit message payload for a detected change. Exported for testing. */
+export function buildSlackMessage(change) {
+    const importanceEmoji = { high: '🔴', medium: '🟠', low: '🟡' }[change.importance] || '🔔';
+    return {
+        text: `${importanceEmoji} Content change: ${change.changeType} — ${change.url}`,
+        blocks: [
+            {
+                type: 'header',
+                text: { type: 'plain_text', text: `${importanceEmoji} Meaningful content change`, emoji: true },
+            },
+            {
+                type: 'section',
+                fields: [
+                    { type: 'mrkdwn', text: `*URL:*\n<${encodeURI(change.url)}|${escapeSlack(change.url)}>` },
+                    { type: 'mrkdwn', text: `*Importance:*\n${escapeSlack(change.importance)}` },
+                    { type: 'mrkdwn', text: `*Change type:*\n${escapeSlack(change.changeType)}` },
+                    { type: 'mrkdwn', text: `*Checked at:*\n${escapeSlack(change.checkedAt)}` },
+                ],
+            },
+            {
+                type: 'section',
+                text: { type: 'mrkdwn', text: `*What changed:*\n${escapeSlack(change.summary || '—')}` },
+            },
+            {
+                type: 'context',
+                elements: [{ type: 'mrkdwn', text: 'Sent by the AI Content Changes Detector Apify Actor' }],
+            },
+        ],
+    };
 }
 
 function escapeHtml(value) {
