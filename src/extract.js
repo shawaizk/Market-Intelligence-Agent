@@ -17,6 +17,19 @@ const STRIP_SELECTORS = [
 ];
 
 /**
+ * Block-level elements. We inject a newline boundary at each one so that text
+ * extraction does not depend on whether the source HTML happens to have
+ * whitespace between tags — otherwise a minifier or formatter reflowing markup
+ * would glue/ungue adjacent elements and look like a content change.
+ */
+const BLOCK_SELECTORS = [
+    'address', 'article', 'aside', 'blockquote', 'dd', 'div', 'dl', 'dt',
+    'fieldset', 'figcaption', 'figure', 'footer', 'form', 'h1', 'h2', 'h3',
+    'h4', 'h5', 'h6', 'header', 'hr', 'li', 'main', 'nav', 'ol', 'p', 'pre',
+    'section', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul',
+].join(',');
+
+/**
  * Extract the meaningful, human-readable text of an HTML document.
  *
  * The goal is a stable representation of what a person actually reads on the
@@ -42,6 +55,11 @@ export function extractContent(html) {
         .contents()
         .filter((_, node) => node.type === 'comment')
         .remove();
+
+    // Force a consistent boundary at every block element and line break so the
+    // extracted text is independent of inter-tag whitespace in the source.
+    $('br').replaceWith('\n');
+    $(BLOCK_SELECTORS).append('\n');
 
     // `text()` collapses the DOM into its text nodes; we then normalise
     // whitespace so that reflowed markup does not look like a content change.

@@ -29,6 +29,22 @@ test('extractContent strips scripts, styles, and markup noise', () => {
     assert.doesNotMatch(text, /comment/);
 });
 
+test('extractContent is independent of inter-tag whitespace and script/style churn', () => {
+    const compact = `<html><head><script>a(1)</script></head><body><h1>Pricing</h1><p>Pro: <b>$20</b>/mo</p></body></html>`;
+    const reflowed = `<html><head><script>a(2); track();</script><style>.x{}</style></head>
+        <body>
+            <h1>Pricing</h1>
+            <p>Pro:   <b>$20</b>/mo</p>
+        </body></html>`;
+    // Only markup/whitespace/script differ -> extracted text must be identical.
+    assert.equal(extractContent(compact).text, extractContent(reflowed).text);
+    assert.equal(hashContent(extractContent(compact).text), hashContent(extractContent(reflowed).text));
+
+    // A real visible-text change must still produce a different hash.
+    const changed = compact.replace('$20', '$25');
+    assert.notEqual(hashContent(extractContent(compact).text), hashContent(extractContent(changed).text));
+});
+
 test('normalizeWhitespace collapses cosmetic differences to identical output', () => {
     const a = normalizeWhitespace('Hello   world\n\n\n  Foo\t bar ');
     const b = normalizeWhitespace('Hello world\nFoo bar');
