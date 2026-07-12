@@ -1,0 +1,8 @@
+node_modules
+apify_storage
+storage
+crawlee_storage
+.venv
+*.log
+.DS_Store
+.env

@@ -1,0 +1,15 @@
+{
+    "actorSpecification": 1,
+    "name": "ai-content-changes-detector",
+    "title": "AI Content Changes Detector",
+    "description": "Monitors a list of web pages and uses an LLM to notify you only about meaningful HTML content changes, avoiding false positives.",
+    "version": "1.0",
+    "meta": {
+        "templateId": "ai-content-changes-detector"
+    },
+    "input": "./INPUT_SCHEMA.json",
+    "dockerfile": "./Dockerfile",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    }
+}

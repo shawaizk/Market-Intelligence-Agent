@@ -1,0 +1,21 @@
+{
+    "name": "ai-content-changes-detector",
+    "version": "1.0.0",
+    "description": "Apify Actor that monitors a list of web pages and uses an LLM to notify you only about meaningful HTML content changes, avoiding false positives.",
+    "type": "module",
+    "engines": {
+        "node": ">=18"
+    },
+    "scripts": {
+        "start": "node src/main.js",
+        "test": "node --test"
+    },
+    "dependencies": {
+        "@anthropic-ai/sdk": "^0.68.0",
+        "apify": "^3.4.0",
+        "cheerio": "^1.0.0",
+        "got-scraping": "^4.1.1"
+    },
+    "author": "Apify",
+    "license": "Apache-2.0"
+}
